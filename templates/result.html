@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Rekomendasi - SmartPhone Finder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-phone"></i> SmartPhone Finder
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Hasil</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Results Header -->
+    <section class="py-5 bg-gradient text-white">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="bi bi-trophy"></i> Hasil Rekomendasi
+                </h1>
+                <p class="lead">Berdasarkan preferensi Anda, berikut adalah smartphone terbaik</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weight Summary -->
+    <section class="py-4 bg-light">
+        <div class="container">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3"><i class="bi bi-sliders"></i> Bobot Kriteria Anda</h5>
+                    <div class="row">
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-currency-dollar text-warning display-6"></i>
+                                <p class="mb-0 mt-2"><strong>Harga</strong></p>
+                                <span class="badge bg-warning">{{ (weights.harga * 100)|round(0)|int }}%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-camera text-primary display-6"></i>
+                                <p class="mb-0 mt-2"><strong>Kamera</strong></p>
+                                <span class="badge bg-primary">{{ (weights.kamera * 100)|round(0)|int }}%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-memory text-info display-6"></i>
+                                <p class="mb-0 mt-2"><strong>RAM</strong></p>
+                                <span class="badge bg-info">{{ (weights.ram * 100)|round(0)|int }}%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-battery-charging text-success display-6"></i>
+                                <p class="mb-0 mt-2"><strong>Baterai</strong></p>
+                                <span class="badge bg-success">{{ (weights.baterai * 100)|round(0)|int }}%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-device-hdd text-danger display-6"></i>
+                                <p class="mb-0 mt-2"><strong>Storage</strong></p>
+                                <span class="badge bg-danger">{{ (weights.storage * 100)|round(0)|int }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                {% for result in results %}
+                <div class="col-lg-12 mb-4">
+                    <div class="card shadow-lg border-0 result-card {% if result.rank == 1 %}border-warning border-3{% endif %}">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Rank Badge -->
+                                <div class="col-md-1 text-center">
+                                    {% if result.rank == 1 %}
+                                        <div class="rank-badge rank-1">
+                                            <i class="bi bi-trophy-fill"></i>
+                                            <div class="rank-number">1</div>
+                                        </div>
+                                    {% elif result.rank == 2 %}
+                                        <div class="rank-badge rank-2">
+                                            <i class="bi bi-award-fill"></i>
+                                            <div class="rank-number">2</div>
+                                        </div>
+                                    {% elif result.rank == 3 %}
+                                        <div class="rank-badge rank-3">
+                                            <i class="bi bi-award-fill"></i>
+                                            <div class="rank-number">3</div>
+                                        </div>
+                                    {% else %}
+                                        <div class="rank-badge rank-other">
+                                            <div class="rank-number">{{ result.rank }}</div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Phone Image -->
+                                <div class="col-md-2 text-center">
+                                    <i class="bi bi-phone display-3 text-primary"></i>
+                                </div>
+
+                                <!-- Phone Info -->
+                                <div class="col-md-5">
+                                    <h4 class="mb-2">{{ result.phone.name }}</h4>
+                                    <p class="text-muted mb-2">{{ result.phone.brand }}</p>
+                                    <p class="small mb-3">{{ result.phone.description }}</p>
+                                    
+                                    <!-- Score -->
+                                    <div class="mb-2">
+                                        <strong>Score SAW:</strong>
+                                        <span class="badge bg-success fs-6">{{ result.score }}%</span>
+                                    </div>
+                                    
+                                    <!-- Progress Bar -->
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+                                             role="progressbar" 
+                                             style="width: {{ result.score }}%"
+                                             aria-valuenow="{{ result.score }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {{ result.score }}%
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Specifications -->
+                                <div class="col-md-4">
+                                    <div class="specs-detail">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span><i class="bi bi-currency-dollar text-warning"></i> Harga:</span>
+                                            <strong>{{ format_price(result.phone.price) }}</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span><i class="bi bi-camera text-primary"></i> Kamera:</span>
+                                            <strong>{{ result.phone.camera }} MP</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span><i class="bi bi-memory text-info"></i> RAM:</span>
+                                            <strong>{{ result.phone.ram }} GB</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span><i class="bi bi-battery-charging text-success"></i> Baterai:</span>
+                                            <strong>{{ result.phone.battery }} mAh</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span><i class="bi bi-device-hdd text-danger"></i> Storage:</span>
+                                            <strong>{{ result.phone.storage }} GB</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalized Values (Collapsible) -->
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-outline-secondary" type="button" 
+                                        data-bs-toggle="collapse" 
+                                        data-bs-target="#normalized{{ result.rank }}">
+                                    <i class="bi bi-calculator"></i> Lihat Detail Perhitungan SAW
+                                </button>
+                                <div class="collapse mt-3" id="normalized{{ result.rank }}">
+                                    <div class="card card-body bg-light">
+                                        <h6>Nilai Ternormalisasi:</h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <small>
+                                                    <strong>Harga:</strong> {{ "%.4f"|format(result.normalized.harga) }}<br>
+                                                    <strong>Kamera:</strong> {{ "%.4f"|format(result.normalized.kamera) }}<br>
+                                                    <strong>RAM:</strong> {{ "%.4f"|format(result.normalized.ram) }}
+                                                </small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small>
+                                                    <strong>Baterai:</strong> {{ "%.4f"|format(result.normalized.baterai) }}<br>
+                                                    <strong>Storage:</strong> {{ "%.4f"|format(result.normalized.storage) }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="/" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Coba Lagi dengan Bobot Berbeda
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 SmartPhone Finder - Sistem Rekomendasi dengan Metode SAW</p>
+            <p class="mb-0 small text-muted">Simple Additive Weighting Decision Support System</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

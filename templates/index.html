@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekomendasi Smartphone - Metode SAW</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-phone"></i> SmartPhone Finder
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#smartphones">Daftar HP</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#calculator">Kalkulator</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section bg-gradient text-white py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-3">Temukan Smartphone Terbaik Untukmu</h1>
+                    <p class="lead mb-4">Sistem rekomendasi cerdas menggunakan metode SAW (Simple Additive Weighting) untuk membantu Anda memilih smartphone yang sesuai dengan kebutuhan dan budget.</p>
+                    <a href="#calculator" class="btn btn-light btn-lg">
+                        <i class="bi bi-calculator"></i> Mulai Sekarang
+                    </a>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <i class="bi bi-phone display-1" style="font-size: 10rem;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box">
+                        <i class="bi bi-camera display-4 text-primary mb-3"></i>
+                        <h5>Kamera</h5>
+                        <p class="text-muted">Kualitas kamera terbaik</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box">
+                        <i class="bi bi-battery-charging display-4 text-success mb-3"></i>
+                        <h5>Baterai</h5>
+                        <p class="text-muted">Daya tahan lama</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box">
+                        <i class="bi bi-memory display-4 text-info mb-3"></i>
+                        <h5>RAM</h5>
+                        <p class="text-muted">Performa maksimal</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box">
+                        <i class="bi bi-currency-dollar display-4 text-warning mb-3"></i>
+                        <h5>Harga</h5>
+                        <p class="text-muted">Sesuai budget</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculator Section -->
+    <section id="calculator" class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-primary text-white">
+                            <h3 class="mb-0"><i class="bi bi-sliders"></i> Atur Prioritas Kriteria Anda</h3>
+                            <p class="mb-0 mt-2">Geser slider untuk menentukan seberapa penting setiap kriteria bagi Anda</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="/calculate" method="POST" id="criteriaForm">
+                                <!-- Harga -->
+                                <div class="mb-4">
+                                    <label class="form-label d-flex justify-content-between">
+                                        <span><i class="bi bi-currency-dollar text-warning"></i> <strong>Harga</strong></span>
+                                        <span class="badge bg-warning" id="weight_harga_display">20%</span>
+                                    </label>
+                                    <input type="range" class="form-range" name="weight_harga" id="weight_harga" 
+                                           min="0" max="1" step="0.05" value="0.2" oninput="updateWeights()">
+                                    <small class="text-muted">Semakin rendah harga, semakin baik</small>
+                                </div>
+
+                                <!-- Kamera -->
+                                <div class="mb-4">
+                                    <label class="form-label d-flex justify-content-between">
+                                        <span><i class="bi bi-camera text-primary"></i> <strong>Kamera</strong></span>
+                                        <span class="badge bg-primary" id="weight_kamera_display">20%</span>
+                                    </label>
+                                    <input type="range" class="form-range" name="weight_kamera" id="weight_kamera" 
+                                           min="0" max="1" step="0.05" value="0.2" oninput="updateWeights()">
+                                    <small class="text-muted">Resolusi kamera dalam Megapixel</small>
+                                </div>
+
+                                <!-- RAM -->
+                                <div class="mb-4">
+                                    <label class="form-label d-flex justify-content-between">
+                                        <span><i class="bi bi-memory text-info"></i> <strong>RAM</strong></span>
+                                        <span class="badge bg-info" id="weight_ram_display">20%</span>
+                                    </label>
+                                    <input type="range" class="form-range" name="weight_ram" id="weight_ram" 
+                                           min="0" max="1" step="0.05" value="0.2" oninput="updateWeights()">
+                                    <small class="text-muted">Kapasitas RAM dalam GB</small>
+                                </div>
+
+                                <!-- Baterai -->
+                                <div class="mb-4">
+                                    <label class="form-label d-flex justify-content-between">
+                                        <span><i class="bi bi-battery-charging text-success"></i> <strong>Baterai</strong></span>
+                                        <span class="badge bg-success" id="weight_baterai_display">20%</span>
+                                    </label>
+                                    <input type="range" class="form-range" name="weight_baterai" id="weight_baterai" 
+                                           min="0" max="1" step="0.05" value="0.2" oninput="updateWeights()">
+                                    <small class="text-muted">Kapasitas baterai dalam mAh</small>
+                                </div>
+
+                                <!-- Storage -->
+                                <div class="mb-4">
+                                    <label class="form-label d-flex justify-content-between">
+                                        <span><i class="bi bi-device-hdd text-danger"></i> <strong>Penyimpanan</strong></span>
+                                        <span class="badge bg-danger" id="weight_storage_display">20%</span>
+                                    </label>
+                                    <input type="range" class="form-range" name="weight_storage" id="weight_storage" 
+                                           min="0" max="1" step="0.05" value="0.2" oninput="updateWeights()">
+                                    <small class="text-muted">Kapasitas penyimpanan internal dalam GB</small>
+                                </div>
+
+                                <!-- Total Weight Display -->
+                                <div class="alert alert-info d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-info-circle"></i> Total Bobot:</span>
+                                    <strong id="total_weight_display">100%</strong>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-search"></i> Cari Rekomendasi Terbaik
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Smartphones List Section -->
+    <section id="smartphones" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Daftar Smartphone</h2>
+            <div class="row">
+                {% for phone in smartphones %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm hover-card">
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="bi bi-phone display-1 text-primary"></i>
+                            </div>
+                            <h5 class="card-title">{{ phone.name }}</h5>
+                            <p class="text-muted mb-3">{{ phone.brand }}</p>
+                            <p class="card-text small">{{ phone.description }}</p>
+                            <hr>
+                            <div class="specs">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-currency-dollar text-warning"></i> Harga:</span>
+                                    <strong>{{ phone.price|format_price }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-camera text-primary"></i> Kamera:</span>
+                                    <strong>{{ phone.camera }} MP</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-memory text-info"></i> RAM:</span>
+                                    <strong>{{ phone.ram }} GB</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-battery-charging text-success"></i> Baterai:</span>
+                                    <strong>{{ phone.battery }} mAh</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span><i class="bi bi-device-hdd text-danger"></i> Storage:</span>
+                                    <strong>{{ phone.storage }} GB</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 SmartPhone Finder - Sistem Rekomendasi dengan Metode SAW</p>
+            <p class="mb-0 small text-muted">Simple Additive Weighting Decision Support System</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
